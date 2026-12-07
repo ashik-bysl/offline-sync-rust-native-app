@@ -1,0 +1,81 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "../components/button.slint";
+
+export component SettingsPage inherits Rectangle {
+    in-out property <string> display_name: "Alex Morgan";
+    in-out property <bool> notifications_enabled: true;
+    callback save_requested;
+
+    background: Palette.app_background;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 18px;
+
+        Text {
+            text: "Application settings";
+            color: Palette.text_primary;
+            font-size: Typography.display;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Update the local profile preferences used by this demo.";
+            color: Palette.text_secondary;
+            font-size: Typography.body;
+        }
+
+        Rectangle {
+            width: 520px;
+            height: 190px;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.surface;
+
+            VerticalLayout {
+                padding: 18px;
+                spacing: 12px;
+
+                Text {
+                    text: "Display name";
+                    color: Palette.text_primary;
+                    font-size: Typography.body;
+                    font-weight: 600;
+                }
+
+                Rectangle {
+                    height: 40px;
+                    border-radius: 6px;
+                    border-width: 1px;
+                    border-color: Palette.border;
+                    background: Palette.surface_alt;
+
+                    TextInput {
+                        x: 10px;
+                        y: 4px;
+                        width: parent.width - 20px;
+                        height: parent.height - 8px;
+                        text <=> root.display_name;
+                        color: Palette.text_primary;
+                        font-size: Typography.body;
+                        vertical-alignment: center;
+                    }
+                }
+
+                AppButton {
+                    label: root.notifications_enabled ? "Notifications: On" : "Notifications: Off";
+                    primary: false;
+                    clicked => { root.notifications_enabled = !root.notifications_enabled; }
+                }
+            }
+        }
+
+        AppButton {
+            label: "Save settings";
+            primary: true;
+            clicked => { root.save_requested(); }
+        }
+    }
+}

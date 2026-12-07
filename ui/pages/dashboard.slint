@@ -1,0 +1,148 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "../components/button.slint";
+
+export component DashboardPage inherits Rectangle {
+    in property <string> user_name: "User";
+    in property <int> active_projects: 12;
+    in property <int> pending_tasks: 5;
+    in property <int> completed_tasks: 38;
+    callback report_requested;
+
+    background: Palette.app_background;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 18px;
+
+        Text {
+            text: "Welcome back, " + root.user_name;
+            color: Palette.text_primary;
+            font-size: Typography.display;
+            font-weight: 700;
+        }
+
+        Text {
+            text: "Here is a snapshot of your workspace.";
+            color: Palette.text_secondary;
+            font-size: Typography.body;
+        }
+
+        HorizontalLayout {
+            spacing: 14px;
+
+            Rectangle {
+                width: 220px;
+                height: 116px;
+                border-radius: 10px;
+                background: Palette.surface;
+                border-width: 1px;
+                border-color: Palette.border;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+
+                    Text {
+                        text: "Active projects";
+                        color: Palette.text_secondary;
+                        font-size: Typography.body;
+                    }
+
+                    Text {
+                        text: root.active_projects;
+                        color: Palette.text_primary;
+                        font-size: Typography.display;
+                        font-weight: 700;
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 220px;
+                height: 116px;
+                border-radius: 10px;
+                background: Palette.surface;
+                border-width: 1px;
+                border-color: Palette.border;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+
+                    Text {
+                        text: "Pending tasks";
+                        color: Palette.text_secondary;
+                        font-size: Typography.body;
+                    }
+
+                    Text {
+                        text: root.pending_tasks;
+                        color: Palette.warning;
+                        font-size: Typography.display;
+                        font-weight: 700;
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 220px;
+                height: 116px;
+                border-radius: 10px;
+                background: Palette.surface;
+                border-width: 1px;
+                border-color: Palette.border;
+
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+
+                    Text {
+                        text: "Completed tasks";
+                        color: Palette.text_secondary;
+                        font-size: Typography.body;
+                    }
+
+                    Text {
+                        text: root.completed_tasks;
+                        color: Palette.success;
+                        font-size: Typography.display;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.surface;
+
+            VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+
+                Text {
+                    text: "Quick action";
+                    color: Palette.text_primary;
+                    font-size: Typography.heading;
+                    font-weight: 700;
+                }
+
+                Text {
+                    text: "Generate a sample workspace report. This opens a confirmation dialog.";
+                    color: Palette.text_secondary;
+                    font-size: Typography.body;
+                }
+
+                AppButton {
+                    label: "Generate report";
+                    primary: true;
+                    clicked => { root.report_requested(); }
+                }
+            }
+        }
+    }
+}

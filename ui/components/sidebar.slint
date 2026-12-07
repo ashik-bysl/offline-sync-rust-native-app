@@ -1,0 +1,63 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "./button.slint";
+
+export component AppSidebar inherits Rectangle {
+    in property <string> selected_page: "Dashboard";
+    callback dashboard_requested;
+    callback settings_requested;
+    callback profile_requested;
+
+    width: 220px;
+    background: Palette.surface;
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        Text {
+            text: "SLINT DESK";
+            color: Palette.text_primary;
+            font-size: Typography.subheading;
+            font-weight: 800;
+            height: 42px;
+            vertical-alignment: center;
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Palette.border;
+        }
+
+        AppButton {
+            label: "Dashboard";
+            width: 188px;
+            primary: root.selected_page == "Dashboard";
+            clicked => { root.dashboard_requested(); }
+        }
+
+        AppButton {
+            label: "Settings";
+            width: 188px;
+            primary: root.selected_page == "Settings";
+            clicked => { root.settings_requested(); }
+        }
+
+        AppButton {
+            label: "Profile";
+            width: 188px;
+            primary: root.selected_page == "Profile";
+            clicked => { root.profile_requested(); }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+        }
+
+        Text {
+            text: "Rust + Slint example";
+            color: Palette.text_muted;
+            font-size: Typography.caption;
+        }
+    }
+}

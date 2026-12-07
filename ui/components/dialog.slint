@@ -1,0 +1,60 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "./button.slint";
+
+export component ConfirmDialog inherits Rectangle {
+    in property <string> heading: "Confirm action";
+    in property <string> message: "Do you want to continue?";
+    callback accepted;
+    callback cancelled;
+
+    background: #101828;
+
+    Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: (parent.height - self.height) / 2;
+        width: 420px;
+        height: 220px;
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: Palette.border;
+        background: Palette.surface;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+
+            Text {
+                text: root.heading;
+                color: Palette.text_primary;
+                font-size: Typography.heading;
+                font-weight: 700;
+            }
+
+            Text {
+                text: root.message;
+                color: Palette.text_secondary;
+                font-size: Typography.body;
+                wrap: word-wrap;
+                vertical-stretch: 1;
+            }
+
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+
+                AppButton {
+                    label: "Cancel";
+                    primary: false;
+                    clicked => { root.cancelled(); }
+                }
+
+                AppButton {
+                    label: "Continue";
+                    primary: true;
+                    clicked => { root.accepted(); }
+                }
+            }
+        }
+    }
+}

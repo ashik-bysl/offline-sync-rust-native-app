@@ -1,0 +1,47 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "./button.slint";
+
+export component AppHeader inherits Rectangle {
+    in property <string> page_title: "Dashboard";
+    in property <string> user_name: "User";
+    callback profile_requested;
+
+    height: 72px;
+    background: Palette.surface;
+
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        spacing: 16px;
+
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+
+            Text {
+                text: root.page_title;
+                color: Palette.text_primary;
+                font-size: Typography.heading;
+                font-weight: 700;
+            }
+
+            Text {
+                text: "Workspace overview";
+                color: Palette.text_muted;
+                font-size: Typography.caption;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+        }
+
+        AppButton {
+            label: root.user_name;
+            primary: false;
+            width: 160px;
+            clicked => { root.profile_requested(); }
+        }
+    }
+}

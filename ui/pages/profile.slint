@@ -1,0 +1,62 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+import { AppButton } from "../components/button.slint";
+
+export component ProfilePage inherits Rectangle {
+    in property <string> display_name: "Alex Morgan";
+    in property <string> email: "alex@example.com";
+    callback edit_requested;
+
+    background: Palette.app_background;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 16px;
+
+        Text {
+            text: "Profile";
+            color: Palette.text_primary;
+            font-size: Typography.display;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            width: 520px;
+            height: 170px;
+            border-radius: 10px;
+            border-width: 1px;
+            border-color: Palette.border;
+            background: Palette.surface;
+
+            VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+
+                Text {
+                    text: "Display name";
+                    color: Palette.text_muted;
+                    font-size: Typography.caption;
+                }
+
+                Text {
+                    text: root.display_name;
+                    color: Palette.text_primary;
+                    font-size: Typography.heading;
+                    font-weight: 700;
+                }
+
+                Text {
+                    text: root.email;
+                    color: Palette.text_secondary;
+                    font-size: Typography.body;
+                }
+            }
+        }
+
+        AppButton {
+            label: "Edit profile";
+            primary: true;
+            clicked => { root.edit_requested(); }
+        }
+    }
+}

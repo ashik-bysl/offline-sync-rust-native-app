@@ -1,0 +1,29 @@
+import { Palette } from "../styles/colors.slint";
+import { Typography } from "../styles/typography.slint";
+export component AppButton inherits Rectangle {
+    in property <string> label: "Button";
+    in property <bool> primary: false;
+    callback clicked;
+
+    width: 150px;
+    height: 40px;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: root.primary ? Palette.primary : Palette.border;
+    background: root.primary ? Palette.primary : Palette.surface_alt;
+
+    Text {
+        text: root.label;
+        color: Palette.text_primary;
+        font-size: Typography.body;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+        width: parent.width;
+        height: parent.height;
+    }
+
+    TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

@@ -1,0 +1,110 @@
+import { Palette } from "./styles/colors.slint";
+import { Typography } from "./styles/typography.slint";
+import { AppSidebar } from "./components/sidebar.slint";
+import { AppHeader } from "./components/header.slint";
+import { ConfirmDialog } from "./components/dialog.slint";
+import { DashboardPage } from "./pages/dashboard.slint";
+import { SettingsPage } from "./pages/settings.slint";
+import { ProfilePage } from "./pages/profile.slint";
+
+export component MainWindow inherits Window {
+    title: "Slint Rust Desktop App";
+    preferred-width: 1100px;
+    preferred-height: 720px;
+    background: Palette.app_background;
+
+    in-out property <string> current_page: "Dashboard";
+    in-out property <string> status_message: "Ready";
+    in-out property <string> display_name: "Alex Morgan";
+    in-out property <string> email: "alex@example.com";
+    in-out property <bool> notifications_enabled: true;
+    in-out property <bool> dialog_open: false;
+
+    in property <int> active_projects: 12;
+    in property <int> pending_tasks: 5;
+    in property <int> completed_tasks: 38;
+
+    callback navigation_requested(string);
+    callback save_settings(string, bool);
+    callback confirm_action;
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: Palette.app_background;
+
+        HorizontalLayout {
+            width: parent.width;
+            height: parent.height;
+
+            AppSidebar {
+                selected_page: root.current_page;
+                dashboard_requested => { root.navigation_requested("Dashboard"); }
+                settings_requested => { root.navigation_requested("Settings"); }
+                profile_requested => { root.navigation_requested("Profile"); }
+            }
+
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 0px;
+
+                AppHeader {
+                    page_title: root.current_page;
+                    user_name: root.display_name;
+                    profile_requested => { root.navigation_requested("Profile"); }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: Palette.app_background;
+
+                    if root.current_page == "Dashboard": DashboardPage {
+                        width: parent.width;
+                        height: parent.height;
+                        user_name: root.display_name;
+                        active_projects: root.active_projects;
+                        pending_tasks: root.pending_tasks;
+                        completed_tasks: root.completed_tasks;
+                        report_requested => { root.dialog_open = true; }
+                    }
+
+                    if root.current_page == "Settings": SettingsPage {
+                        width: parent.width;
+                        height: parent.height;
+                        display_name <=> root.display_name;
+                        notifications_enabled <=> root.notifications_enabled;
+                        save_requested => { root.save_settings(root.display_name, root.notifications_enabled); }
+                    }
+
+                    if root.current_page == "Profile": ProfilePage {
+                        width: parent.width;
+                        height: parent.height;
+                        display_name: root.display_name;
+                        email: root.email;
+                        edit_requested => { root.navigation_requested("Settings"); }
+                    }
+                }
+
+                HorizontalLayout {
+                    padding-left: 18px;
+
+                    Text {
+                        text: root.status_message;
+                        color: Palette.text_muted;
+                        font-size: Typography.caption;
+                        height: 30px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+
+        if root.dialog_open: ConfirmDialog {
+            accepted => {
+                root.dialog_open = false;
+                root.confirm_action();
+            }
+            cancelled => { root.dialog_open = false; }
+        }
+    }
+}
