@@ -1,0 +1,29 @@
+import { Palette } from "../styles/colors.slint";
+import { AppSignIn } from "../components/sign_in.slint";
+
+export component AuthPage inherits Rectangle {
+    in-out property <string> user_identifier;
+    in-out property <string> password;
+    in property <string> error_message;
+
+    callback login_requested;
+    callback create_new_account_requested;
+
+    background: Palette.app_background;
+
+    VerticalLayout {
+        alignment: center;
+
+        HorizontalLayout {
+            alignment: center;
+
+            AppSignIn {
+                user_identifier <=> root.user_identifier;
+                password <=> root.password;
+                error_message: root.error_message;
+                login_requested => { root.login_requested(); }
+                create_new_account_requested => { root.create_new_account_requested(); }
+            }
+        }
+    }
+}

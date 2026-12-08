@@ -1,0 +1,123 @@
+import { Palette } from "../styles/colors.slint";
+import { AppButton } from "button.slint";
+import { Typography } from "../styles/typography.slint";
+
+component SignInField inherits VerticalLayout {
+    in property <string> label;
+    in property <string> placeholder;
+    in property <InputType> input_type: InputType.text;
+    in-out property <string> text <=> input.text;
+    callback accepted;
+
+    spacing: 6px;
+
+    Text {
+        text: root.label;
+        color: Palette.text_primary;
+        font-size: Typography.body;
+        font-weight: 600;
+    }
+
+    Rectangle {
+        height: 40px;
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: input.has-focus ? Palette.primary : Palette.border;
+        background: Palette.surface_alt;
+
+        if input.text == "": Text {
+            x: 10px;
+            width: parent.width - 20px;
+            height: parent.height;
+            text: root.placeholder;
+            color: Palette.text_muted;
+            font-size: Typography.body;
+            vertical-alignment: center;
+        }
+
+        input := TextInput {
+            x: 10px;
+            y: 4px;
+            width: parent.width - 20px;
+            height: parent.height - 8px;
+            input-type: root.input_type;
+            color: Palette.text_primary;
+            font-size: Typography.body;
+            vertical-alignment: center;
+            accepted => { root.accepted(); }
+        }
+    }
+}
+
+export component AppSignIn inherits Rectangle {
+    in property <string> page_title: "Welcome! Log in to your account";
+    in-out property <string> user_identifier;
+    in-out property <string> password;
+    in property <string> error_message;
+    in property <string> sign_in_title: "Sign In";
+    in property <string> sign_up_title: "Sign Up";
+    in property <string> sign_up_message: "Don't have an account?";
+    callback login_requested;
+    callback create_new_account_requested;
+
+    width: 420px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Palette.border;
+    background: Palette.surface;
+
+    VerticalLayout {
+        padding: 24px;
+        spacing: 14px;
+
+        Text {
+            text: root.page_title;
+            color: Palette.text_primary;
+            font-size: Typography.heading;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+
+        SignInField {
+            label: "Username or email";
+            placeholder: "Enter your username or email";
+            text <=> root.user_identifier;
+            accepted => { root.login_requested(); }
+        }
+
+        SignInField {
+            label: "Password";
+            placeholder: "Enter your password";
+            input_type: InputType.password;
+            text <=> root.password;
+            accepted => { root.login_requested(); }
+        }
+
+        if root.error_message != "": Text {
+            text: root.error_message;
+            color: Palette.warning;
+            font-size: Typography.body;
+            wrap: word-wrap;
+        }
+
+        AppButton {
+            width: 372px;
+            label: root.sign_in_title;
+            primary: true;
+            clicked => { root.login_requested(); }
+        }
+
+        Text {
+            text: root.sign_up_message;
+            color: Palette.text_secondary;
+            font-size: Typography.body;
+            horizontal-alignment: center;
+        }
+
+        AppButton {
+            width: 372px;
+            label: root.sign_up_title;
+            clicked => { root.create_new_account_requested(); }
+        }
+    }
+}

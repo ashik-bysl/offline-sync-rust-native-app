@@ -2,7 +2,7 @@ use slint::{ComponentHandle, SharedString};
 
 use crate::{
     MainWindow,
-    domain::services::profile_service::ProfileService,
+    domain::services::{auth_service, profile_service::ProfileService},
     presentation::view_models::{
         dashboard_view_model::DashboardViewModel,
         profile_view_model::ProfileViewModel,
@@ -26,6 +26,31 @@ impl MainController {
         window.set_active_projects(dashboard.active_projects);
         window.set_pending_tasks(dashboard.pending_tasks);
         window.set_completed_tasks(dashboard.completed_tasks);
+
+        let weak_window = window.as_weak();
+        window.on_login_requested(move || {
+            let Some(ui) = weak_window.upgrade() else {
+                return;
+            };
+
+            match auth_service::validate_sign_in(&ui.get_user_identifier(), &ui.get_password()) {
+                Ok(()) => {
+                    ui.set_password(SharedString::default());
+                    ui.set_auth_message(SharedString::default());
+                    ui.set_signed_in(true);
+                    ui.set_status_message("Signed in (demo: credentials not verified)".into());
+                    logging::info("Demo sign-in accepted");
+                }
+                Err(error) => ui.set_auth_message(error.to_string().into()),
+            }
+        });
+
+        let weak_window = window.as_weak();
+        window.on_create_new_account_requested(move || {
+            if let Some(ui) = weak_window.upgrade() {
+                ui.set_auth_message("Sign up is not available yet".into());
+            }
+        });
 
         let weak_window = window.as_weak();
         window.on_navigation_requested(move |page: SharedString| {

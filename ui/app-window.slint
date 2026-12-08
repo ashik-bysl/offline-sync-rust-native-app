@@ -6,6 +6,7 @@ import { ConfirmDialog } from "./components/dialog.slint";
 import { DashboardPage } from "./pages/dashboard.slint";
 import { SettingsPage } from "./pages/settings.slint";
 import { ProfilePage } from "./pages/profile.slint";
+import { AuthPage } from "./pages/auth.slint";
 
 export component MainWindow inherits Window {
     title: "Slint Rust Desktop App";
@@ -24,6 +25,13 @@ export component MainWindow inherits Window {
     in property <int> pending_tasks: 5;
     in property <int> completed_tasks: 38;
 
+    in-out property <bool> signed_in: false;
+    in-out property <string> user_identifier;
+    in-out property <string> password;
+    in-out property <string> auth_message;
+
+    callback login_requested;
+    callback create_new_account_requested;
     callback navigation_requested(string);
     callback save_settings(string, bool);
     callback confirm_action;
@@ -33,7 +41,17 @@ export component MainWindow inherits Window {
         height: parent.height;
         background: Palette.app_background;
 
-        HorizontalLayout {
+        if !root.signed_in: AuthPage {
+            width: parent.width;
+            height: parent.height;
+            user_identifier <=> root.user_identifier;
+            password <=> root.password;
+            error_message: root.auth_message;
+            login_requested => { root.login_requested(); }
+            create_new_account_requested => { root.create_new_account_requested(); }
+        }
+
+        if root.signed_in: HorizontalLayout {
             width: parent.width;
             height: parent.height;
 
